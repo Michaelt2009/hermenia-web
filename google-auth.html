@@ -165,15 +165,23 @@
 
           localStorage.setItem("hermenia_google_auth_pending", JSON.stringify(payload));
 
-          const isAndroidOrMobile = sessionStorage.getItem("hermenia_auth_platform") === "android" || /Android/i.test(navigator.userAgent);
+          const isAndroidOrMobile =
+            sessionStorage.getItem("hermenia_auth_platform") === "android" ||
+            localStorage.getItem("hermenia_native_android_auth") === "1" ||
+            document.cookie.includes("hermenia_native_android_auth=1") ||
+            /Android/i.test(navigator.userAgent);
           if (isAndroidOrMobile && !window.opener && !window.require) {
+            try {
+              localStorage.removeItem("hermenia_native_android_auth");
+              document.cookie = "hermenia_native_android_auth=; path=/; max-age=0";
+            } catch {}
             const deepLink = "hermenia://auth?payload=" + encodeURIComponent(JSON.stringify(payload));
             document.getElementById("status-badge").innerHTML =
               '<span class="badge-success">✓ Cuenta vinculada</span>' +
               '<a id="btn-return-app" href="' + deepLink + '" style="display:inline-block;margin-top:16px;padding:12px 24px;background:#0f172a;color:#fbbf24;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;">Abrir Hermenia ahora →</a>';
             setTimeout(() => {
               window.location.href = deepLink;
-            }, 350);
+            }, 300);
           } else {
             setTimeout(() => {
               window.close();
@@ -190,10 +198,14 @@
       } else {
         const qp = new URLSearchParams(window.location.search);
         if (qp.get("platform") === "android" || /Android/i.test(navigator.userAgent)) {
-          try { sessionStorage.setItem("hermenia_auth_platform", "android"); } catch {}
+          try {
+            sessionStorage.setItem("hermenia_auth_platform", "android");
+            localStorage.setItem("hermenia_native_android_auth", "1");
+            document.cookie = "hermenia_native_android_auth=1; path=/; max-age=600; SameSite=Lax";
+          } catch {}
         }
         // Redirigir directamente al endpoint oficial de OAuth de Google
-        const targetRedirect = encodeURIComponent(REDIRECT_URL.startsWith("http") ? REDIRECT_URL : "https://hermenia-web-9vg5.vercel.app/google-auth.html");
+        const targetRedirect = encodeURIComponent(REDIRECT_URL.startsWith("http") ? REDIRECT_URL : "https://hermeneia-app.vercel.app/google-auth.html");
         const oauthUrl = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${targetRedirect}&prompt=select_account`;
         window.location.href = oauthUrl;
       }
