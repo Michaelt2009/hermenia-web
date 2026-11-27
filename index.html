@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <script>
+    // HERMENIA_ANDROID_OAUTH_BOUNCE
+    (function() {
+      var h = window.location.hash || "";
+      var s = window.location.search || "";
+      if (h.indexOf("access_token=") !== -1 || s.indexOf("access_token=") !== -1) {
+        var isAnd = /Android/i.test(navigator.userAgent) || document.cookie.indexOf("hermenia_native_android_auth=1") !== -1 || (function(){ try { return localStorage.getItem("hermenia_native_android_auth") === "1"; } catch(e){ return false; } })();
+        if (isAnd) {
+          window.location.replace("/google-auth.html" + s + h);
+        }
+      }
+    })();
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Hermenia | Plataforma Académica de Investigación Exegética y Homilética</title>
